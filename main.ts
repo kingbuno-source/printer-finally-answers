@@ -19,13 +19,21 @@ const LINE =
 
 const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 
+// The brief's hard limits for the line: 1 to 240 characters, one line.
+const MIN_LENGTH = 1;
+const MAX_LENGTH = 240;
+
 function main(): void {
-  // The brief's hard limits: one line, 1 to 240 characters.
-  if (LINE.length < 1 || LINE.length > 240) {
-    throw new Error(`line is ${LINE.length} characters, must be 1-240`);
+  if (LINE.length < MIN_LENGTH || LINE.length > MAX_LENGTH) {
+    throw new Error(
+      `line is ${LINE.length} characters, must be ${MIN_LENGTH}-${MAX_LENGTH}`,
+    );
   }
   if (LINE.includes("\n") || LINE.includes("\r")) {
     throw new Error("line must be a single line");
+  }
+  if (LINE !== LINE.trim()) {
+    throw new Error("line must not start or end with whitespace");
   }
   mkdirSync(OUTPUT_DIR, { recursive: true });
   writeFileSync(join(OUTPUT_DIR, "line.txt"), LINE + "\n", "utf8");
